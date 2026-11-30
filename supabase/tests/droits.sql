@@ -342,3 +342,13 @@ insert into liste_items (liste_id, santon_id, statut) values (:'lea', 777, 'own'
 reset role;
 select 'T141 envie retiree : la reservation reste ; cadeau recu (coche J''ai) : liberee',
   (select count(*) from liste_reservations where santon_id = 778) = 1 and (select count(*) from liste_reservations where santon_id = 777) = 0;
+
+-- NOUVEAUX CATALOGUES : CARBONEL N°1, GONZAGUE
+select set_config('request.jwt.claim.sub', :'papa', false); set role authenticated;
+update listes set catalogues = array['santons_n1', 'santons_gonzague', 'gonzague'] where id = :'lea';
+insert into modeles_famille (famille_id, nom, marque, section) values (:'fam', 'Berger Gonzague ancien', 'Gonzague', 'santons_gonzague');
+insert into modeles_famille (famille_id, nom, section) values (:'fam', 'Berger N1 inconnu', 'santons_n1');
+reset role;
+select 'T150 catalogues N°1 et Gonzague ; santons inconnus Gonzague et N°1',
+  (select array_to_string(catalogues, ',') from listes where id = :'lea') = 'santons_n1,santons_gonzague,gonzague'
+  and (select count(*) from modeles_famille where nom in ('Berger Gonzague ancien', 'Berger N1 inconnu')) = 2;

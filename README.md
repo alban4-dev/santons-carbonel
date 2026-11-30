@@ -1,7 +1,8 @@
 # Santons Carbonel en famille
 
-Le catalogue des santons Marcel Carbonel **N°2 (7 cm)** et **N°3 (9 cm)**,
-des santons et bâtiments **Escoffier** (collections 7 cm et 9 cm), partagé
+Le catalogue des santons Marcel Carbonel **N°1 (4 cm)**, **N°2 (7 cm)** et
+**N°3 (9 cm)**, des santons et bâtiments **Escoffier** (collections 7 cm et
+9 cm) et **Gonzague** (série 7 cm), partagé
 comme un petit réseau social familial :
 
 - chaque **crèche** est une liste au nom de quelqu'un (« Crèche de Léa »,
@@ -37,6 +38,9 @@ l'année (rubrique « Nouveautés » des deux boutiques) portent un badge
 | Escoffier 7 cm · Santons | Collection 7 cm (l'échelle des N°2 Carbonel), classés Nativité (17), Personnages (287) et Animaux (67, dont le flamant rose) d'après leur nom ; « Nouveau 2026 » pour les créations de la saison 2026-2027 | 371 |
 | Escoffier 7 cm · Bâtiments | Collection 7 cm : maisons et bâtisses, façades, crèches et étables, puits, fontaines et ponts, roulottes et charrettes (76) ; accessoires : murs, escaliers, rivières, quais, pointus, champs… (53) ; arbres et buissons rangés par Escoffier dans les accessoires (24) | 153 |
 | Carbonel N°2 · Bâtiments et décors | Bâtiments et accessoires N°2, plus les décors vendus sans taille qui vont aux N°2 comme aux N°3 : arbres de 9 à 22 cm, rochers, botte de foin, port (quai, barque, phare de Cassis…) | 122 |
+| Carbonel N°1 · 4 cm | Tous les modèles N°1 de la boutique à l'unité, quel que soit le socle : santons, animaux, bâtiments (étables, mas, maisons de village, moulins, puits…), accessoires ; les arbres Carbonel de 6 cm ; 11 anciens modèles relevés dans les catalogues N°1 2023-2024 et le dépliant N°1 de 2009 (Gitane verte, Homme ravi coupé blanc et bleu, Mireille à la cruche jaune et orange, Fileuse au rouet, Femme sur l'âne, Ange bleu et rose, Femme à la chèvre grise et marron) | 227 |
+| Gonzague 7 cm · Santons | Série 7 cm des Santons Gonzague (Marseille, Château-Gombert) : Nativité, Enfants, Femmes, Hommes, Animaux | 292 |
+| Gonzague 7 cm · Bâtiments et accessoires | Étables, mas, cabanons, moulins, chapelle, phare… ; accessoires des métiers ; arbres et buissons de la série 7 cm | 132 |
 | N°3 · 9 cm (Carbonel, Escoffier) | Tous les modèles N°3 (9 cm) de la boutique Carbonel à l'unité, quel que soit le socle : santons, animaux, bâtiments, accessoires (sans coffrets ni pièces détachées) ; 7 anciens modèles relevés dans le catalogue N°3 2024 et le dépliant N°3 de 2009 ; les 98 santons Escoffier de la collection 9 cm (Nativité, Personnages, Animaux) et ses 2 bâtiments (Puits Lascours, Crèche Cassis) ; et, en commun avec les N°2, les accessoires « N°2 & N°3 » et les décors Carbonel sans taille | 311 + 56 |
 | Artisans sans marques | Ce que la famille ajoute elle-même | — |
 
@@ -81,7 +85,8 @@ le SQL Editor (`schema.sql` les contient déjà pour une nouvelle installation) 
 - `2026-11-12_reservations.sql` : réservations « Offrir » sur les envies ;
 - `2026-11-13_catalogues.sql` : catalogues de chaque crèche, santons inconnus en N°3 ;
 - `2026-11-14_creches_partagees.sql` : une crèche visible dans plusieurs familles ;
-- `2026-11-15_offrir_tout.sql` : « Offrir » aussi un santon hors des envies.
+- `2026-11-15_offrir_tout.sql` : « Offrir » aussi un santon hors des envies ;
+- `2026-11-16_n1_gonzague.sql` : catalogues Carbonel N°1 et Gonzague.
 
 ### 2. Le site : GitHub Pages
 
@@ -163,7 +168,7 @@ ses droits.
 `supabase/tests/lancer.sh` rejoue tout sans compte Supabase, sur un
 PostgreSQL 16 local :
 
-- `droits.sql` : 85 vérifications des règles d'accès (inconnu, membre, gérant,
+- `droits.sql` : 86 vérifications des règles d'accès (inconnu, membre, gérant,
   visiteur, ancien membre, anonyme, page publique, santons ajoutés, photos
   photo de la crèche, photos face, dos, côté, quantités et réservations) ;
 - `parcours.js` : dans un vrai navigateur, Papa crée la famille et la crèche
@@ -198,6 +203,12 @@ fichiers sur le disque).
   boutique (Mireille, Ravi coupé, Bastidanes, Pont-Aven, Fileuse au rouet… et
   la Colombe du dépliant N°2 de 2010, dont la photo ne fait que 36 × 18 pixels),
   photos découpées dans les PDF par `scraper/anciens.py`.
+- **Anciens N°1** : catalogues N°1 Tradition 2023 et 2024 et dépliant N°1 de 2009,
+  comparés à la boutique nom par nom puis photo par photo. Les archives plus
+  anciennes (l'ancien site santonsmarcelcarbonel.com, gardé par la Wayback
+  Machine) n'ont pas pu être lues d'ici.
+- **Gonzague** : boutique santons-gonzague.com, relevée par `scraper/gonzague.py`
+  (série 7 cm, bâtiments, accessoires, arbres ; pas les séries Pastel et Noël).
 - **Anciens N°3** : catalogues N°3 Tradition 2023 et 2024 (marcelcarbonel.com) et
   dépliant N°3 de 2009 (chez un revendeur), comparés à la boutique nom par nom
   puis photo par photo ; aucun catalogue N°3 plus ancien n'est en ligne. Pour

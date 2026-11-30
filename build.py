@@ -16,6 +16,9 @@ if anciens.exists():  # modèles du catalogue papier absents de la boutique
 escoffier = ROOT / "data" / "escoffier.json"
 if escoffier.exists():  # bâtiments Escoffier (collection 7 cm)
     data["items"] += [dict(it, marque="escoffier", cat=it.get("cat", [])) for it in json.loads(escoffier.read_text())["items"]]
+gonzague = ROOT / "data" / "gonzague.json"
+if gonzague.exists():  # santons Gonzague (série 7 cm) et bâtiments qui vont avec
+    data["items"] += [dict(it, marque="gonzague", cat=it.get("cat", [])) for it in json.loads(gonzague.read_text())["items"]]
 # l'appli ne montre que la sélection (N°2 pied vert + bâtiments N°2), dans l'ordre des planches
 import sys
 sys.path.insert(0, str(ROOT / "scraper"))
@@ -25,8 +28,8 @@ for it in data["items"]:
     if it.get("marque") == "escoffier":
         it["groupe"] = groupe(it)
     it["aussi"] = aussi(it)
-    # nouveautés de l'année : rubrique « Nouveautés » des deux boutiques
-    if "nouveaute" in it.get("col", []) or it.get("nouveaute"):
+    # nouveautés de l'année : rubrique « Nouveautés » des boutiques (Gonzague : « Nouveauté 2026 » dans le nom)
+    if "nouveaute" in it.get("col", []) or it.get("nouveaute") or (it.get("marque") == "gonzague" and (it.get("annee") or 0) >= 2026):
         it["nouveau"] = True
 data["items"] = [{k: it[k] for k in keep if it.get(k) is not None}
                  for it in sorted((i for i in data["items"] if i.get("section")), key=sort_key)]

@@ -43,6 +43,7 @@ ROOT = HERE.parent
 DATA = ROOT / "data" / "santons.json"
 ANCIENS = ROOT / "data" / "anciens.json"
 ESCOFFIER = ROOT / "data" / "escoffier.json"
+GONZAGUE = ROOT / "data" / "gonzague.json"
 DECOR = {2, 3, 5, 10}  # maisons, accessoires, affiches, pièces détachées : pas de « pied »
 SPRITES = ROOT / "site" / "sprites"
 CACHE = HERE / "cache"
@@ -85,7 +86,7 @@ def fetch(item):
         return item["id"], path
     if path.exists() and path.stat().st_size > 0:
         return item["id"], path
-    if item.get("marque") == "escoffier" and item.get("img"):  # photo d'origine, pas d'imgix
+    if item.get("marque") in ("escoffier", "gonzague") and item.get("img"):  # photo d'origine, pas d'imgix
         raw = CACHE / f"{item['id']}.orig"
         try:
             req = urllib.request.Request(item["img"], headers={"User-Agent": UA})
@@ -118,7 +119,10 @@ def main():
     escoffier = json.loads(ESCOFFIER.read_text()) if ESCOFFIER.exists() else {"items": []}
     for it in escoffier["items"]:
         it.update(marque="escoffier", cat=it.get("cat", []), size=it.get("size"))
-    items = data["items"] + anciens["items"] + escoffier["items"]
+    gonzague = json.loads(GONZAGUE.read_text()) if GONZAGUE.exists() else {"items": []}
+    for it in gonzague["items"]:
+        it.update(marque="gonzague", cat=it.get("cat", []), size=it.get("size"))
+    items = data["items"] + anciens["items"] + escoffier["items"] + gonzague["items"]
     CACHE.mkdir(exist_ok=True)
     SPRITES.mkdir(exist_ok=True)
 
@@ -134,7 +138,7 @@ def main():
         if digests.get(it["id"]) in common:
             it["noPhoto"] = True
             paths[it["id"]] = None
-        elif paths.get(it["id"]) and it.get("marque") != "escoffier" and not (set(it["cat"]) & DECOR):
+        elif paths.get(it["id"]) and not it.get("marque") and not (set(it["cat"]) & DECOR):
             lab = socle(paths[it["id"]])[0]
             it["pied"] = "vert" if lab == "vert" else "autre"
 
@@ -179,9 +183,13 @@ def main():
         ANCIENS.write_text(json.dumps(anciens, ensure_ascii=False, indent=1))
     if escoffier["items"]:
         ESCOFFIER.write_text(json.dumps(escoffier, ensure_ascii=False, indent=1))
+    if gonzague["items"]:
+        GONZAGUE.write_text(json.dumps(gonzague, ensure_ascii=False, indent=1))
     count = collections.Counter(it["section"] for it in ordered)
     print(f"{count["santons"]} santons Carbonel N°2, {count["santons_escoffier"]} santons Escoffier 7 cm, {count["decor"]} bâtiments et accessoires N°2, "
-          f"{count["escoffier"]} bâtiments et accessoires Escoffier, {count["santons_n3"]} santons et bâtiments Carbonel N°3")
+          f"{count["escoffier"]} bâtiments et accessoires Escoffier, {count["santons_n3"]} santons et bâtiments N°3, "
+          f"{count["santons_n1"]} santons et bâtiments Carbonel N°1, {count["santons_gonzague"]} santons Gonzague 7 cm, "
+          f"{count["gonzague"]} bâtiments et accessoires Gonzague")
 
 
 if __name__ == "__main__":

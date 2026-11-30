@@ -10,6 +10,10 @@
   7 cm (maisons, façades, crèches et étables, puits, fontaines, ponts,
   roulottes, et la rubrique « Accessoires » : murs, escaliers, rivières,
   quais, arbres…).
+- section "santons_n1" : les santons Carbonel N°1 (4 cm) à l'unité, quel que soit
+  le socle, les bâtiments et accessoires N°1 et les arbres de 6 cm ;
+- sections "santons_gonzague" / "gonzague" : santons Gonzague de la série 7 cm,
+  et leurs bâtiments, accessoires et arbres ;
 - section "santons_n3" : les santons Carbonel N°3 (9 cm) à l'unité, quel que
   soit le socle, et les bâtiments et accessoires N°3, pour les crèches montées
   en taille 3 (chaque crèche choisit ses catalogues dans l'appli).
@@ -54,6 +58,7 @@ ANIMAL_ESC = re.compile(r"^(Âne|Ane|Bougre d'âne|Aigle|Brebis|Bélier|Bœuf|Ca
                         r"Éléphant|Eléphant|Flamant|Hibou|Laie|Lapin|Loup|Mouton|Oie|Ours|Pigeon|Poule|Poussin|"
                         r"Renard|Sanglier|Taureau|Vache)", re.I)
 SANTONS_ESC_ORDRE = ["Nativité", "Personnages", "Animaux"]
+GONZAGUE_ORDRE = ["Nativité", "Enfants", "Femmes", "Hommes", "Animaux", "Bâtiments", "Accessoires", "Arbres et buissons"]
 ESCOFFIER_TAILLE = re.compile(r"Collection (2|5|9) ?cm|^Santon", re.I)
 
 
@@ -65,7 +70,11 @@ def toutes_tailles(it):
 
 
 def section(it):
-    if it.get("noPhoto") or PACK.search(it["name"]):
+    if it.get("noPhoto"):
+        return None
+    if it.get("marque") == "gonzague":  # ses « lots » sont de petits accessoires (trois haches…), pas des coffrets
+        return "santons_gonzague" if it.get("type") == "santon" else "gonzague"
+    if PACK.search(it["name"]):
         return None
     if it.get("marque") == "escoffier":
         if it.get("type") == "santon":
@@ -79,6 +88,10 @@ def section(it):
         return "escoffier" if set(it.get("groupes", [])) & ESCOFFIER_RETENUS else None
     if 13 in it["cat"] or it["name"].startswith("Pastel"):
         return None
+    if it["size"] == 1 or (re.search(r"N°1\b", it["name"]) and not re.search(r"N°[0235]\b|Puce", it["name"])):
+        return "santons_n1" if 10 not in it["cat"] else None  # santons et bâtiments N°1, sans pièces détachées
+    if it.get("size") == 99 and set(it["cat"]) & DECOR_CATS and re.search(r"\b6 ?cm", it["name"]):
+        return "santons_n1"  # arbres de 6 cm : à l'échelle des N°1
     if it["size"] == 3 or (re.search(r"N°3\b", it["name"]) and "N°2" not in it["name"]):
         return "santons_n3" if 10 not in it["cat"] else None  # santons et bâtiments N°3, sans pièces détachées
     if set(it["cat"]) & DECOR_CATS:
@@ -132,6 +145,11 @@ def sort_key(it):
         return (2, False, ESCOFFIER_GROUPES.index(groupe(it)) if groupe(it) in ESCOFFIER_GROUPES else 99, name)
     # l'appli range les sujets prestiges et hors série avec les sujets spéciaux (9) : même place
     cats = [9 if c in (12, 7) else c for c in it["cat"]]
+    if sec in ("santons_gonzague", "gonzague"):
+        return (6 if sec == "santons_gonzague" else 7, False, GONZAGUE_ORDRE.index(it.get("groupe")) if it.get("groupe") in GONZAGUE_ORDRE else 99, name)
+    if sec == "santons_n1":
+        order = SANTON_ORDER + DECOR_ORDER
+        return (5, "ancien" in it.get("col", []), next((order.index(c) for c in cats if c in order), 99), name)
     if sec == "santons_n3" and it.get("marque") == "escoffier":  # après les Carbonel : santons, puis bâtiments
         santon = it.get("type") == "santon"
         g = groupe(it).split(" · ")[-1]

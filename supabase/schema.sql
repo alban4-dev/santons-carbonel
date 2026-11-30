@@ -58,8 +58,9 @@ create table if not exists public.listes (
   created_at timestamptz not null default now(),
   photo text check (char_length(photo) <= 300),  -- photo de la crèche installée (stockage « photos »)
   -- catalogues montrés (null = par défaut : tous sauf Carbonel N°3)
-  catalogues text[] check (catalogues is null or (cardinality(catalogues) between 1 and 10
-    and catalogues <@ array['santons', 'decor', 'santons_n3', 'santons_escoffier', 'escoffier', 'autres']))
+  catalogues text[] check (catalogues is null or (cardinality(catalogues) between 1 and 12
+    and catalogues <@ array['santons', 'decor', 'santons_n1', 'santons_n3', 'santons_escoffier', 'escoffier',
+                            'santons_gonzague', 'gonzague', 'autres']))
 );
 
 create table if not exists public.liste_gerants (
@@ -365,7 +366,7 @@ create table if not exists public.modeles_famille (
   id integer primary key default nextval('public.modeles_famille_id_seq'),
   famille_id uuid not null references public.familles (id) on delete cascade,
   nom text not null check (char_length(nom) between 1 and 80),
-  marque text not null default 'Carbonel' check (marque in ('Carbonel', 'Escoffier', 'Autre')),
+  marque text not null default 'Carbonel' check (marque in ('Carbonel', 'Escoffier', 'Gonzague', 'Autre')),
   section text not null default 'santons',
   note text check (char_length(note) <= 200),
   photo text check (char_length(photo) <= 300),  -- chemin dans le stockage « photos » (vignette)
@@ -378,7 +379,7 @@ create index if not exists modeles_famille_famille on public.modeles_famille (fa
 -- onglet de l'appli : santons Carbonel, santons Escoffier, bâtiments Escoffier, décors Carbonel
 alter table public.modeles_famille drop constraint if exists modeles_famille_section_check;
 alter table public.modeles_famille add constraint modeles_famille_section_check
-  check (section in ('santons', 'santons_n3', 'santons_escoffier', 'escoffier', 'decor'));
+  check (section in ('santons', 'santons_n1', 'santons_n3', 'santons_escoffier', 'escoffier', 'decor', 'santons_gonzague', 'gonzague'));
 
 alter table public.modeles_famille enable row level security;
 drop policy if exists modeles_lire on public.modeles_famille;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modèles N°2 et N°3 des catalogues papier absents de la boutique en ligne.
+"""Modèles N°1, N°2 et N°3 des catalogues papier absents de la boutique en ligne.
 
 Le catalogue « N°2 Collection Tradition » (édition 2024, PDF sur
 marcelcarbonel.com/catalogue) montre des santons que la boutique en ligne ne
@@ -25,6 +25,8 @@ SOURCES = {
     "2010": ("https://cdn.shopify.com/s/files/1/0253/1419/files/N2-2015.pdf", "Dépliant N°2 (2010)"),
     "n3-2024": ("https://storage.marcelcarbonel.com/catalogues/n3_tradition_2024.pdf", "Catalogue N°3 Tradition 2024"),
     "n3-2009": ("https://cdn.shopify.com/s/files/1/0253/1419/files/N3-2015.pdf", "Dépliant N°3 (2009)"),
+    "n1-2024": ("https://storage.marcelcarbonel.com/catalogues/n1_tradition_2024.pdf", "Catalogue N°1 Tradition 2024"),
+    "n1-2009": ("https://cdn.shopify.com/s/files/1/0253/1419/files/N1-2015.pdf", "Dépliant N°1 (2009)"),
 }
 PDF_URL = SOURCES["2024"][0]
 
@@ -32,7 +34,7 @@ PDF_URL = SOURCES["2024"][0]
 # libellé exact dans le PDF (texte vertical à droite de la photo),
 # ou cadre de la photo en points PDF quand le libellé déborde dessus,
 # et en option la source (clé de SOURCES, "2024" par défaut) et une précision sur la photo.
-# La taille se lit dans le nom (« N°3 » : taille 3, sinon N°2).
+# La taille se lit dans le nom (« N°3 » : taille 3, « N°1 » : taille 1, sinon N°2).
 MODELES = [
     (5001, "Mireille à la cruche jaune N°2", 8, 6, "Mireille à la cruche jaune", None),
     (5002, "Mireille à la cruche orange N°2", 8, 6, "Mireille à la cruche orange", None),
@@ -68,6 +70,20 @@ MODELES = [
     (5105, "Ange bleu N°3", 1, 1, None, (886, 72, 949, 164), "n3-2009", "photo de l'ange blanc"),
     (5106, "Ange rose N°3", 1, 1, None, (886, 72, 949, 164), "n3-2009", "photo de l'ange blanc"),
     (5107, "Chameau couché tapis jaune N°3", 1, 1, None, (1094, 69, 1233, 165), "n3-2009", "photo du tapis orange"),
+    # --- N°1 : catalogues N°1 2023-2024 et dépliant N°1 de 2009 comparés à la boutique (Vincent le
+    # vannier = Vannier, Chamelier « avec ou sans sabre » = orange / violet…). Restent :
+    (5201, "Gitane verte N°1", 8, 6, "Gitane verte", None, "n1-2024"),
+    (5202, "Homme ravi coupé blanc N°1", 8, 6, "Homme ravi coupé blanc", None, "n1-2024"),
+    (5203, "Homme ravi coupé bleu N°1", 8, 6, "Homme ravi coupé bleu", None, "n1-2024"),
+    (5204, "Mireille à la cruche jaune N°1", 8, 7, "Mireille à la cruche jaune", None, "n1-2024"),
+    (5205, "Mireille à la cruche orange N°1", 8, 7, "Mireille à la cruche orange", None, "n1-2024"),
+    (5206, "Fileuse au rouet N°1", 9, 8, None, (217, 360, 289, 448), "n1-2024"),
+    (5207, "Femme sur l'âne N°1", 9, 8, None, (303, 469, 370, 561), "n1-2024"),
+    # couleurs annoncées par le dépliant de 2009, sans photo à elles
+    (5208, "Ange bleu N°1", 1, 1, None, (897, 75, 965, 164), "n1-2009", "photo de l'ange blanc"),
+    (5209, "Ange rose N°1", 1, 1, None, (897, 75, 965, 164), "n1-2009", "photo de l'ange blanc"),
+    (5210, "Femme à la chèvre grise N°1", 9, 2, None, (1026, 229, 1107, 320), "n1-2009", "photo de la chèvre blanche"),
+    (5211, "Femme à la chèvre marron N°1", 9, 2, None, (1026, 229, 1107, 320), "n1-2009", "photo de la chèvre blanche"),
 ]
 
 
@@ -139,7 +155,7 @@ def main():
                 img = img.resize((170, round(img.height * k)), Image.LANCZOS)
             img.save(out_dir / f"{pid}.png")
             items.append({
-                "id": pid, "name": name, "ref": None, "size": 3 if "N°3" in name else 2, "cat": [cat],
+                "id": pid, "name": name, "ref": None, "size": 3 if "N°3" in name else 1 if "N°1" in name else 2, "cat": [cat],
                 "col": ["tradition", "ancien"], "price": None, "img": None,
                 "url": "https://marcelcarbonel.com/catalogue",
                 "source": f"{SOURCES[src][1]}, page {page_no}" + (f" ({note})" if note else ""),
